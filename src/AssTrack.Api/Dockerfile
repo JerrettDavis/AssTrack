@@ -1,5 +1,5 @@
 # Build stage
-FROM mcr.microsoft.com/dotnet/sdk:11.0.100 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101 AS build
 WORKDIR /src
 
 # Copy solution and project files for layer caching
@@ -18,7 +18,7 @@ COPY src/ src/
 RUN dotnet publish src/AssTrack.Api/AssTrack.Api.csproj -c Release --no-restore -o /app/publish /p:BuildIntegratedFrontend=false
 
 # Runtime stage
-FROM mcr.microsoft.com/dotnet/aspnet:11.0.0
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.1
 WORKDIR /app
 
 # Install curl for the Docker healthcheck in docker-compose.yml.
