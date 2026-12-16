@@ -452,6 +452,13 @@ jobs:
         shell: bash
         run: echo "value=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
 
+      - name: Pull frontend base images from registry mirror
+        run: |
+          for image in node:26-alpine nginx:alpine; do
+            docker pull "mirror.gcr.io/library/$image"
+            docker tag "mirror.gcr.io/library/$image" "$image"
+          done
+
       - name: Build release-tagged images
         shell: bash
         run: |

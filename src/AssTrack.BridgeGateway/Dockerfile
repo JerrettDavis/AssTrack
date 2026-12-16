@@ -16,7 +16,11 @@ RUN dotnet publish src/AssTrack.BridgeGateway/AssTrack.BridgeGateway.csproj -c R
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.16
 WORKDIR /app
 
-RUN apt-get update \
+RUN for attempt in 1 2 3; do \
+        apt-get update && break; \
+        if [ "$attempt" -eq 3 ]; then exit 1; fi; \
+        sleep $((attempt * 15)); \
+    done \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
