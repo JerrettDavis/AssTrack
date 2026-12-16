@@ -22,7 +22,11 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0.16
 WORKDIR /app
 
 # Install curl for the Docker healthcheck in docker-compose.yml.
-RUN apt-get update \
+RUN for attempt in 1 2 3; do \
+        apt-get update && break; \
+        if [ "$attempt" -eq 3 ]; then exit 1; fi; \
+        sleep $((attempt * 15)); \
+    done \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 
