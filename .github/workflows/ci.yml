@@ -155,6 +155,27 @@ jobs:
       - name: Build frontend image
         run: docker build -f frontend/Dockerfile -t asstrack-frontend:ci frontend
 
+      - name: Validate release compose images
+        env:
+          ASSTRACK_API_IMAGE: asstrack-api:ci
+          ASSTRACK_FRONTEND_IMAGE: asstrack-frontend:ci
+          ASSTRACK_BRIDGE_GATEWAY_IMAGE: asstrack-bridge-gateway:ci
+          ASSTRACK_API_KEY: e2e-test-key
+          ASSTRACK_BRIDGE_DRY_RUN: "true"
+        run: |
+          set -euo pipefail
+          trap 'docker compose -f docker-compose.release.yml --profile integrations logs --no-color; docker compose -f docker-compose.release.yml --profile integrations down -v' EXIT
+          docker compose -f docker-compose.release.yml --profile integrations up -d
+          for attempt in {1..90}; do
+            if curl -fsS http://127.0.0.1:5019/healthz/live >/dev/null && curl -fsS http://127.0.0.1:5174 >/dev/null && curl -fsS http://127.0.0.1:5056/healthz >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS -H 'X-Api-Key: e2e-test-key' http://127.0.0.1:5019/api/auth/me >/dev/null
+          curl -fsS http://127.0.0.1:5174 >/dev/null
+          curl -fsS http://127.0.0.1:5056/healthz >/dev/null
+
   e2e:
     name: E2E Managed
     runs-on: ubuntu-latest

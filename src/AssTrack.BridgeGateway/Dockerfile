@@ -13,7 +13,7 @@ COPY src/ src/
 RUN dotnet publish src/AssTrack.BridgeGateway/AssTrack.BridgeGateway.csproj -c Release --no-restore -o /app/publish
 
 # Runtime stage
-FROM mcr.microsoft.com/dotnet/aspnet:11.0.1
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16
 WORKDIR /app
 
 RUN apt-get update \
