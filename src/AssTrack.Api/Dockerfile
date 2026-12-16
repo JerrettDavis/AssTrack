@@ -18,7 +18,7 @@ COPY src/ src/
 RUN dotnet publish src/AssTrack.Api/AssTrack.Api.csproj -c Release --no-restore -o /app/publish /p:BuildIntegratedFrontend=false
 
 # Runtime stage
-FROM mcr.microsoft.com/dotnet/aspnet:11.0.1
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16
 WORKDIR /app
 
 # Install curl for the Docker healthcheck in docker-compose.yml.
