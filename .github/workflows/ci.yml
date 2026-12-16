@@ -145,6 +145,13 @@ jobs:
       - name: Build bridge gateway image
         run: docker build -f src/AssTrack.BridgeGateway/Dockerfile -t asstrack-bridge-gateway:ci .
 
+      - name: Pull frontend base images from registry mirror
+        run: |
+          for image in node:26-alpine nginx:alpine; do
+            docker pull "mirror.gcr.io/library/$image"
+            docker tag "mirror.gcr.io/library/$image" "$image"
+          done
+
       - name: Build frontend image
         run: docker build -f frontend/Dockerfile -t asstrack-frontend:ci frontend
 
